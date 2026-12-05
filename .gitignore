@@ -1,0 +1,29 @@
+# Dependencies & Build Outputs
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+out/
+target/
+*.class
+*.jar
+!**/gradle-wrapper.jar
+
+# Environment & Secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# IDE, AI Tools & OS
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Logs & Runtime
+*.log
+logs/
+.runtime/

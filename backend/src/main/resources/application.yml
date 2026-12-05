@@ -1,0 +1,76 @@
+# ============================================================
+# my-blog 后端核心配置 (Spring Boot 3.4 + Java 21)
+# 自动导入项目根目录的 .env 文件（.env 已被 .gitignore 忽略，绝不提交密码）
+# ============================================================
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: myblog-backend
+  config:
+    # 本地开发自动从仓库根目录 ../.env 加载环境变量，容器部署时可直接通过环境变量覆盖
+    import: optional:file:../.env[.properties],optional:file:./.env[.properties]
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+  # MySQL 8 数据源（推荐使用独立库 my_blog + 最小权限账号）
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 15000
+
+  # Redis 缓存（独占逻辑库 db 2 + myblog: 键前缀，无默认值防止静默回落错误实例）
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+      database: ${REDIS_DATABASE:2}
+      timeout: 3000ms
+      connect-timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 1
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    # Access Token 15 分钟有效，用于日常接口鉴权
+    access-expire-seconds: 900
+    # Refresh Token 7 天有效，配合云端 Redis db 2 白名单实现无感续期与强退
+    refresh-expire-seconds: 604800
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  bootstrap:
+    default-admin-username: admin
+    default-admin-password: ${DEFAULT_ADMIN_PASSWORD:Admin@123456}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.myblog: info

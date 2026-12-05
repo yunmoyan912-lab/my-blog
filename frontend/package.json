@@ -1,0 +1,16 @@
+{
+  "name": "my-blog-monorepo",
+  "private": true,
+  "packageManager": "pnpm@11.21.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @myblog/web dev",
+    "dev:admin": "pnpm --filter @myblog/admin dev",
+    "build:web": "pnpm --filter @myblog/web build",
+    "build:admin": "pnpm --filter @myblog/admin build",
+    "build": "pnpm build:web && pnpm build:admin",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}
